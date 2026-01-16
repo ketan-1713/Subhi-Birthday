@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Birthday Surprise</title>
+
+<style>
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.container {
+  background: white;
+  padding: 30px 40px;
+  border-radius: 22px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  max-width: 420px;
+  width: 90%;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+
+h1, h2 { color: #ff5e78; }
+
+.message {
+  font-size: 18px;
+  color: #333;
+  margin-top: 12px;
+}
+
+button {
+  padding: 12px 22px;
+  font-size: 16px;
+  border: none;
+  border-radius: 12px;
+  background: #ff5e78;
+  color: white;
+  cursor: pointer;
+  margin: 10px;
+  transition: transform 0.3s ease;
+}
+
+button:hover { background: #ff3f5f; }
+
+.hidden { display: none; }
+
+.gift {
+  font-size: 60px;
+  cursor: pointer;
+  margin-top: 20px;
+}
+
+.typing {
+  border-right: 2px solid #ff5e78;
+  padding-right: 4px;
+}
+
+/* YES heartbeat */
+#yesBtn {
+  animation: heartbeat 1.2s infinite;
+}
+@keyframes heartbeat {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.15); }
+  40% { transform: scale(1); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* Hearts */
+.heart {
+  position: fixed;
+  bottom: -20px;
+  animation: floatUp 6s linear forwards;
+  opacity: 0.8;
+}
+@keyframes floatUp {
+  to { transform: translateY(-110vh); opacity: 0; }
+}
+
+/* Confetti */
+.confetti {
+  position: fixed;
+  top: -10px;
+  width: 8px;
+  height: 12px;
+  animation: fall 3s linear forwards;
+}
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(360deg); opacity: 0.9; }
+}
+
+/* Balloons */
+.balloon {
+  position: fixed;
+  bottom: -70px;
+  width: 40px;
+  height: 55px;
+  border-radius: 50% 50% 45% 45%;
+  animation: balloonUp 7s linear forwards;
+}
+.balloon::after {
+  content: '';
+  position: absolute;
+  bottom: -25px;
+  left: 50%;
+  width: 2px;
+  height: 25px;
+  background: #999;
+}
+@keyframes balloonUp {
+  to { transform: translateY(-120vh); opacity: 0.9; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- START -->
+  <div id="startSection">
+    <h1>Happy Birthday Subhiiiiii</h1>
+    <p class="message">I made something special just for you</p>
+    <button onclick="showBirthday()">Click here</button>
+  </div>
+
+  <!-- BIRTHDAY -->
+  <div id="birthdaySection" class="hidden">
+    <h2>Happy Birthday</h2>
+    <p class="message">Tap the gift</p>
+    <div class="gift" onclick="openGift()">🎁</div>
+  </div>
+
+  <!-- GIFT -->
+  <div id="giftSection" class="hidden">
+    <p id="t1" class="message typing"></p>
+    <p id="t2" class="message typing"></p>
+    <p id="t3" class="message typing"></p>
+    <button onclick="showQuestion()">One last thing</button>
+  </div>
+
+  <!-- QUESTION -->
+  <div id="questionSection" class="hidden">
+    <h2>Will you go on a date with me?</h2>
+    <button id="yesBtn" onclick="sayYes()">YES</button>
+    <button id="noBtn" onclick="sayNo()">NO</button>
+  </div>
+
+  <!-- FINAL -->
+  <div id="finalSection" class="hidden">
+    <h2>YEEEEEE</h2>
+    <p class="message">
+      So we are going on a date!  
+      I knew it 😌  
+      You like me hehe cutie 💖
+    </p>
+    <p class="message">
+      So u and me shuffle eating deal 🤝  
+      Just tell me the date cutie 💕  
+      And yes, I know one more place near Buddha Temple   
+      if u want we can go there also 🥰
+    </p>
+  </div>
+
+</div>
+
+<script>
+/* Hearts */
+setInterval(() => {
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.textContent = "❤️";
+  h.style.left = Math.random() * 100 + "vw";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 6000);
+}, 900);
+
+/* Confetti */
+function confettiBurst() {
+  for (let i = 0; i < 50; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background =
+      ["#ff5e78","#ffd166","#06d6a0","#118ab2"][Math.floor(Math.random()*4)];
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4000);
+  }
+}
+
+/* Typing */
+function typeText(el, text, speed=40) {
+  return new Promise(resolve => {
+    let i = 0;
+    el.textContent = "";
+    const t = setInterval(() => {
+      el.textContent += text.charAt(i++);
+      if (i >= text.length) {
+        clearInterval(t);
+        el.classList.remove("typing");
+        resolve();
+      }
+    }, speed);
+  });
+}
+
+/* Flow */
+function showBirthday() {
+  startSection.classList.add("hidden");
+  birthdaySection.classList.remove("hidden");
+  confettiBurst();
+}
+
+async function openGift() {
+  giftSection.classList.remove("hidden");
+  confettiBurst();
+  await typeText(t1, "I really like you Subhiiiiii");
+  await typeText(t2, "You make my days better");
+  await typeText(t3, "So I wanted to ask you something");
+}
+
+function showQuestion() {
+  questionSection.classList.remove("hidden");
+}
+
+/* YES / NO LOGIC */
+let noCount = 0;
+let yesScale = 1;
+
+function sayNo() {
+  noCount++;
+
+  const x = Math.random() * 200 - 100;
+  const y = Math.random() * 200 - 100;
+  noBtn.style.transform = `translate(${x}px, ${y}px)`;
+
+  yesScale += 0.3;
+  yesBtn.style.transform = `scale(${yesScale})`;
+
+  if (noCount > 4) {
+    noBtn.style.display = "none";
+    yesBtn.style.transform = "scale(2.8)";
+  }
+}
+
+function sayYes() {
+  questionSection.classList.add("hidden");
+  finalSection.classList.remove("hidden");
+  confettiBurst();
+  launchBalloons();
+}
+
+/* Balloons */
+function launchBalloons() {
+  for (let i = 0; i < 15; i++) {
+    const b = document.createElement("div");
+    b.className = "balloon";
+    b.style.left = Math.random() * 100 + "vw";
+    b.style.background =
+      ["#ffadad","#ffd6a5","#caffbf","#9bf6ff"][Math.floor(Math.random()*4)];
+    document.body.appendChild(b);
+    setTimeout(() => b.remove(), 8000);
+  }
+}
+</script>
+
+</body>
+</html>
